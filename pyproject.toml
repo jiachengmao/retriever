@@ -9,7 +9,8 @@ readme = "README.md"
 requires-python = ">=3.13, <3.14"
 dependencies = [
     "torch (>=2.9.0,<3.0.0)",
-    "sentence-transformers (>=5.1.2,<6.0.0)"
+    "sentence-transformers (>=5.1.2,<6.0.0)",
+    "mteb (>=2.1.5,<3.0.0)"
 ]
 
 [tool.poetry]
