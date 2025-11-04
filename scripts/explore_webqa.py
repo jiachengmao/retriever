@@ -22,13 +22,13 @@ def explore_webqa_dataset():
         qrels = load_dataset("PaDaS-Lab/webfaq-retrieval", "eng-qrels")
 
         # Print dataset structure
-        logger.info(f"\n=== DATASET STRUCTURE ===")
+        logger.info("\n=== DATASET STRUCTURE ===")
         logger.info(f"Corpus splits: {list(corpus.keys())}")
         logger.info(f"Queries splits: {list(queries.keys())}")
         logger.info(f"Qrels splits: {list(qrels.keys())}")
 
         # Explore corpus
-        logger.info(f"\n=== CORPUS ===")
+        logger.info("\n=== CORPUS ===")
         for split_name, split_data in corpus.items():
             logger.info(f"{split_name.upper()} split: {len(split_data)} documents")
             if len(split_data) > 0:
@@ -42,7 +42,7 @@ def explore_webqa_dataset():
                         logger.info(f"  {key}: {type(value)}")
 
         # Explore queries
-        logger.info(f"\n=== QUERIES ===")
+        logger.info("\n=== QUERIES ===")
         for split_name, split_data in queries.items():
             logger.info(f"{split_name.upper()} split: {len(split_data)} queries")
             if len(split_data) > 0:
@@ -56,7 +56,7 @@ def explore_webqa_dataset():
                         logger.info(f"  {key}: {type(value)}")
 
         # Explore qrels
-        logger.info(f"\n=== QRELS (Relevance Judgments) ===")
+        logger.info("\n=== QRELS (Relevance Judgments) ===")
         for split_name, split_data in qrels.items():
             logger.info(f"{split_name.upper()} split: {len(split_data)} relevance judgments")
             if len(split_data) > 0:
@@ -78,6 +78,10 @@ def explore_webqa_dataset():
         if train_queries:
             avg_query_length = sum(len(q['text'].split()) for q in train_queries) / len(train_queries)
             logger.info(f"Average train query length: {avg_query_length:.2f} words")
+
+        if test_queries:
+            avg_query_length = sum(len(q['text'].split()) for q in test_queries) / len(test_queries)
+            logger.info(f"Average test query length: {avg_query_length:.2f} words")
 
         # Qrels statistics
         train_qrels = qrels.get('train', [])
