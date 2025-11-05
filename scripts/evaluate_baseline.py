@@ -25,9 +25,9 @@ recall100 = test_scores.get("recall_at_100", "N/A")
 print(f"NDCG@10: {ndcg10}")
 print(f"Recall@100: {recall100}")
 
-os.makedirs("result", exist_ok=True)
+os.makedirs("results", exist_ok=True)
 
-with open("result/baseline_results_uzb.json", "w") as f:
+with open("results/baseline_results_uzb.json", "w") as f:
     json.dump(task_result.to_dict(), f, indent=4)
 
-print("Evaluation completed. Results saved to result/baseline_results_uzb.json")
+print("Evaluation completed. Results saved to results/baseline_results_uzb.json")
