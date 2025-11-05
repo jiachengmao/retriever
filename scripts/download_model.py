@@ -18,6 +18,7 @@ def download_xlmr_model():
     try:
         # Using sentence-transformers for easier embedding generation
         model = SentenceTransformer(model_name)
+        model.save('./models/xlm-roberta-base-msmarco')
 
         # Test the model with some sample text
         test_sentences = [
