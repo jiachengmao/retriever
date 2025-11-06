@@ -33,28 +33,27 @@ TOP_20_LANGUAGES = [
 
 def validate_qa_pair(qa_pair: Dict[str, str]) -> bool:
     """ Validate a QA pair based on basic criteria """
-    question = qa_pair.get('question', '').strip()
-    answer = qa_pair.get('answer', '').strip()
+    anchor = qa_pair.get('anchor', '').strip()
+    positive = qa_pair.get('positive', '').strip()
 
     # Check basic fields
-    if not question or not answer:
+    if not anchor or not positive:
         return False
 
     # Check text length
-    if (len(question) < CONFIG['min_text_length'] or
-        len(answer) < CONFIG['min_text_length'] or
-        len(question) > CONFIG['max_text_length'] or
-        len(answer) > CONFIG['max_text_length']):
+    if (len(anchor) < CONFIG['min_text_length'] or
+        len(positive) < CONFIG['min_text_length'] or
+        len(anchor) > CONFIG['max_text_length'] or
+        len(positive) > CONFIG['max_text_length']):
         return False
 
     # Check for valid content (not just whitespace or special characters)
-    if (question.isspace() or answer.isspace() or
-        all(not c.isalnum() for c in question) or
-        all(not c.isalnum() for c in answer)):
+    if (anchor.isspace() or positive.isspace() or
+        all(not c.isalnum() for c in anchor) or
+        all(not c.isalnum() for c in positive)):
         return False
     
     return True
-
 def load_qa_pairs_for_language(lang: str, max_samples: int) -> List[Dict[str, Any]]:
     """
     Load and sample Question-Answer pairs for a specific language
@@ -104,16 +103,16 @@ def load_qa_pairs_for_language(lang: str, max_samples: int) -> List[Dict[str, An
             doc_id = qrel['corpus-id']
 
             if query_id in query_map and doc_id in corpus_map:
-                question = query_map[query_id].strip()
-                answer = corpus_map[doc_id].strip()
+                anchor = query_map[query_id].strip()
+                positive = corpus_map[doc_id].strip()
 
                 # Create QA pair and validate
                 qa_pair = {
-                    'question': question,
-                    'answer': answer
+                    'anchor': anchor,
+                    'positive': positive
                 }
 
-                pair_key = f"{question[:100]}|{answer[:100]}"  # Simple deduplication key
+                pair_key = f"{anchor[:100]}|{positive[:100]}"  # Simple deduplication key
                 if validate_qa_pair(qa_pair) and pair_key not in seen_pairs:
                     qa_pairs.append(qa_pair)
                     seen_pairs.add(pair_key)
