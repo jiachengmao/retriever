@@ -13,22 +13,27 @@ from sentence_transformers.trainer import SentenceTransformerTrainer
 from sentence_transformers.training_args import SentenceTransformerTrainingArguments
 import torch
 import numpy as np
+import datetime
 
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)
+
+timestamp = datetime.datetime.now().strftime("%Y%m%d_%H%M%S")
 
 # Simplified Configuration
 CONFIG = {
     'model_name': 'PaDaS-Lab/xlm-roberta-base-msmarco',
     'local_model_path': 'models/xlm-roberta-base-msmarco',
     'local_data_path': 'web_faq_processed/multilingual_web_faq_10_samples',
-    'output_dir': 'models/fine_tuned_xlm_roberta',
+    'output_dir': f'models/fine_tuned_xlm_roberta_{timestamp}',
     'epochs': 3,
     'learning_rate': 2e-5,
     'max_seq_length': 128,
-    'batch_size': 64,
-    'gradient_accumulation_steps': 1,
+    'batch_size': 16,
+    'gradient_accumulation_steps': 4,
     'warmup_ratio': 0.1,
+    'gradient_clip': 1.0,
+    'fp16': False,  
 }
 
 def load_and_validate_dataset() -> Dataset:
@@ -92,7 +97,9 @@ def setup_model() -> SentenceTransformer:
             max_seq_length=CONFIG['max_seq_length']
         )
         pooling_model = models.Pooling(
-            word_embedding_model.get_word_embedding_dimension()
+            word_embedding_model.get_word_embedding_dimension(),
+            pooling_mode='mean',  
+            pooling_mode_mean_tokens=True
         )
         model = SentenceTransformer(
             modules=[word_embedding_model, pooling_model]
@@ -121,9 +128,10 @@ def fine_tune_model(dataset: Dataset):
         save_strategy="epoch",
         save_total_limit=2,
         gradient_accumulation_steps=CONFIG['gradient_accumulation_steps'],
-        fp16=True,
+        fp16=CONFIG['fp16'],
         dataloader_pin_memory=False,
         remove_unused_columns=True,  # Let trainer handle column filtering
+        max_grad_norm=CONFIG.get('gradient_clip', 1.0),
     )
     
     # Create trainer
@@ -173,13 +181,29 @@ def quick_evaluation(model_path: str, dataset: Dataset, sample_size: int = 100):
         anchors = eval_dataset['anchor']
         positives = eval_dataset['positive']
         
-        # Encode
-        anchor_embeddings = model.encode(anchors)
-        positive_embeddings = model.encode(positives)
+        # 添加调试：检查输入数据
+        logger.info(f"Sample anchor: {anchors[0][:100]}")
+        logger.info(f"Sample positive: {positives[0][:100]}")
+        
+        # Encode with error handling
+        anchor_embeddings = model.encode(anchors, normalize_embeddings=True, show_progress_bar=True)
+        positive_embeddings = model.encode(positives, normalize_embeddings=True, show_progress_bar=True)
+        
+        # Check for NaN values in embeddings
+        if np.isnan(anchor_embeddings).any() or np.isnan(positive_embeddings).any():
+            logger.warning("Found NaN values in embeddings!")
+            # Handle NaN values
+            anchor_embeddings = np.nan_to_num(anchor_embeddings, nan=0.0)
+            positive_embeddings = np.nan_to_num(positive_embeddings, nan=0.0)
         
         # Calculate similarities
         from sklearn.metrics.pairwise import cosine_similarity
         similarities = cosine_similarity(anchor_embeddings, positive_embeddings)
+        
+        # Check for NaN values in similarity matrix
+        if np.isnan(similarities).any():
+            logger.warning("Found NaN values in similarity matrix!")
+            similarities = np.nan_to_num(similarities, nan=0.0)
         
         # Metrics
         diagonal_similarities = np.diag(similarities)
@@ -202,6 +226,8 @@ def quick_evaluation(model_path: str, dataset: Dataset, sample_size: int = 100):
         
     except Exception as e:
         logger.error(f"Evaluation error: {e}")
+        import traceback
+        logger.error(traceback.format_exc())
         return {}
 
 def main():
