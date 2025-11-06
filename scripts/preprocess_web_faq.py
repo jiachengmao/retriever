@@ -35,10 +35,9 @@ def validate_qa_pair(qa_pair: Dict[str, str]) -> bool:
     """ Validate a QA pair based on basic criteria """
     question = qa_pair.get('question', '').strip()
     answer = qa_pair.get('answer', '').strip()
-    language = qa_pair.get('language', '').strip()
 
     # Check basic fields
-    if not question or not answer or not language:
+    if not question or not answer:
         return False
 
     # Check text length
@@ -111,8 +110,7 @@ def load_qa_pairs_for_language(lang: str, max_samples: int) -> List[Dict[str, An
                 # Create QA pair and validate
                 qa_pair = {
                     'question': question,
-                    'answer': answer,
-                    'language': lang
+                    'answer': answer
                 }
 
                 pair_key = f"{question[:100]}|{answer[:100]}"  # Simple deduplication key
