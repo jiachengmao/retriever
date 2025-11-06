@@ -36,6 +36,7 @@ checkpoints/
 data/
 logs/
 results/
+web_faq_processed
 *.pt
 *.pth
 *.bin

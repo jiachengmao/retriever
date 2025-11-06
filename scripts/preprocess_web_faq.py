@@ -19,7 +19,7 @@ logger = logging.getLogger(__name__)
 # Configuration
 CONFIG = {
     'output_dir': 'web_faq_processed',
-    'samples_per_language': 3000,  # Number of QA pairs to sample per language
+    'samples_per_language': 500,  # Number of QA pairs to sample per language
     'max_workers': min(8, (os.cpu_count() or 1)),  # Reduce number of worker threads to avoid memory issues
     'min_text_length': 10,  # Minimum text length
     'max_text_length': 1000  # Maximum text length
