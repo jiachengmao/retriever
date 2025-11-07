@@ -1,6 +1,7 @@
 import json
 import mteb
 import os
+import argparse
 from sentence_transformers import SentenceTransformer
 
 def evaluate_baseline(language="uzb", output_file="results/baseline_results_uzb.json"):
@@ -17,7 +18,6 @@ def evaluate_baseline(language="uzb", output_file="results/baseline_results_uzb.
         encode_kwargs={"batch_size": 32}
     )
 
-    # 获取结果
     if hasattr(results, 'task_results'):
         task_result = results.task_results[0]
     else:
@@ -47,5 +47,9 @@ def evaluate_baseline(language="uzb", output_file="results/baseline_results_uzb.
     print(f"Results saved to {output_file}")
 
 if __name__ == "__main__":
-    # evaluate_baseline(language="uzb", output_file="results/baseline_uzb_results.json")
-    evaluate_baseline(language="hin", output_file="results/baseline_hin_results.json")
+    parser = argparse.ArgumentParser(description="Evaluate baseline XLM-R model on WebFAQ")
+    parser.add_argument("--language", type=str, default="uzb", help="Language code for evaluation (default: uzb)")
+    parser.add_argument("--output_file", type=str, default="results/baseline_results_uzb.json", help="Path to save the JSON results")
+    args = parser.parse_args()
+    
+    evaluate_baseline(language=args.language, output_file=args.output_file)
