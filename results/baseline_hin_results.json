@@ -1,0 +1,8 @@
+{
+  "model_name": "XLM-R Base (Pretrained)",
+  "language": "hin",
+  "metrics": {
+    "ndcg@10": 0.69571,
+    "recall@100": 0.9167
+  }
+}

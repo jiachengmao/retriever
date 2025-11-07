@@ -1,0 +1,5 @@
+Model,NDCG@10,Recall@100
+BM25 (Baseline),0.4085926589517583,0.6402
+XLM-R Base (Pretrained),0.69571,0.9167
+fine_tuned_xlm_roberta_20251106_122707,0.7379590652395889,0.9391
+fine_tuned_xlm_roberta_hn,0.502985287328049,0.734

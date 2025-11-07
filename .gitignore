@@ -35,7 +35,7 @@ models/
 checkpoints/
 data/
 logs/
-results/
+# results/
 web_faq_processed
 *.pt
 *.pth

@@ -1,0 +1,8 @@
+{
+  "model_name": "BM25 (Baseline)",
+  "language": "hin",
+  "metrics": {
+    "ndcg@10": 0.4085926589517583,
+    "recall@100": 0.6402
+  }
+}

@@ -1,0 +1,8 @@
+{
+  "model_name": "XLM-R Base (Pretrained)",
+  "language": "uzb",
+  "metrics": {
+    "ndcg@10": 0.71995,
+    "recall@100": 0.93701
+  }
+}

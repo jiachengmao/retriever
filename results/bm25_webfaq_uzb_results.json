@@ -1,8 +1,6 @@
 {
-  "model": "BM25",
-  "dataset": "WebFAQ-uzb",
-  "num_queries": 127,
-  "num_documents": 1263,
+  "model_name": "BM25 (Baseline)",
+  "language": "uzb",
   "metrics": {
     "ndcg@10": 0.693329754510463,
     "recall@100": 0.937007874015748

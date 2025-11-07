@@ -1,0 +1,8 @@
+{
+  "model_path": "models/fine_tuned_xlm_roberta_hn",
+  "model_name": "fine_tuned_xlm_roberta_hn",
+  "metrics": {
+    "ndcg@10": 0.502985287328049,
+    "recall@100": 0.734
+  }
+}
